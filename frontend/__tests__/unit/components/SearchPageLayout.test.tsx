@@ -686,4 +686,53 @@ describe('<SearchPageLayout />', () => {
     expect(filterSkeleton).toHaveClass('h-12', 'w-60', 'rounded-lg')
     expect(filterSkeleton).not.toHaveClass('rounded-r-none')
   })
+
+  it('applies consistent mobile spacing below the search toolbar without filters', () => {
+    render(
+      <SearchPageLayout
+        isLoaded={true}
+        totalPages={1}
+        currentPage={1}
+        searchQuery=""
+        onSearch={() => {}}
+        onPageChange={() => {}}
+        searchPlaceholder="Search..."
+        empty="No results"
+        indexName="test"
+      >
+        <div>Content</div>
+      </SearchPageLayout>
+    )
+
+    const toolbar = screen.getByTestId('search-toolbar')
+    expect(toolbar).toHaveClass('mb-4', 'md:mb-0')
+    expect(screen.queryByTestId('search-toolbar-mobile-controls')).not.toBeInTheDocument()
+  })
+
+  it('keeps mobile filter spacing inside the shared search toolbar margin', () => {
+    render(
+      <SearchPageLayout
+        isLoaded={true}
+        totalPages={3}
+        currentPage={1}
+        searchQuery=""
+        onSearch={() => {}}
+        onPageChange={() => {}}
+        searchPlaceholder="Search..."
+        empty="No results"
+        indexName="test"
+        filterChildren={<div>Filter</div>}
+        sortChildren={<div>Sort</div>}
+        inlineSort={true}
+      >
+        <div>Content</div>
+      </SearchPageLayout>
+    )
+
+    const toolbar = screen.getByTestId('search-toolbar')
+    const mobileControls = screen.getByTestId('search-toolbar-mobile-controls')
+    expect(toolbar).toHaveClass('mb-4', 'md:mb-0')
+    expect(mobileControls).toHaveClass('mt-2')
+    expect(mobileControls).not.toHaveClass('mb-4')
+  })
 })
